@@ -114,7 +114,7 @@ test('a cleared session drops the cache until the next reply', async ($, on) => 
 
   const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
   expect(await band.findAll({ type: 'Svg' })).toEqual([])
-  expect(await band.find({ text: ' 77%' })).toBeDefined()
+  expect(await band.find({ text: '●●●●' })).toBeDefined()
   await band.unmount()
 })
 
@@ -147,30 +147,33 @@ test('a crowded wide row drops "left", then Robo, then the token count, before t
   on('session.usage', () => ({
     value: {
       startedAt: 0,
-      context: { window: 1000000, tokens: 171000, percent: 17 },
+      context: { window: 1000000, tokens: 851000, percent: 85 },
       rateLimits: [{ kind: 'seven_day', percentUsed: 11 }],
       cost: { usd: 10.85 },
     },
   }))
   on('classic.SessionStart', () => ({}))
+  on('command.run', () => ({}))
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: WARM_IDLE, context_tokens: 171000, model: 'claude-opus-5-5' })
+  await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: WARM_IDLE, context_tokens: 851000, model: 'claude-opus-5-5' })
+  // HIGH and the reload button crowd the row enough to need every step above the stacking breakpoint.
+  await $.command.run({ command: 'project-memory:load-project', args: 'fua' } as never)
 
   const at = async (bodyColumns: number) => {
     const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: { ...PROPS, bodyColumns } })
     const shown = {
       left: (await band.find({ text: 'm left' })) !== undefined,
       robo: (await band.findAll({ type: 'Svg' })).some(s => s.props.alt === 'Robo, bobbing'),
-      inlineFill: (await band.find({ text: ' · 171k/1M' })) !== undefined,
+      inlineFill: (await band.find({ text: ' · 851k/1M' })) !== undefined,
     }
     await band.unmount()
     return shown
   }
 
-  expect(await at(87)).toEqual({ left: true, robo: true, inlineFill: true })
-  expect(await at(86)).toEqual({ left: false, robo: true, inlineFill: true })
-  expect(await at(81)).toEqual({ left: false, robo: false, inlineFill: true })
-  expect(await at(78)).toEqual({ left: false, robo: false, inlineFill: false })
+  expect(await at(88)).toEqual({ left: true, robo: true, inlineFill: true })
+  expect(await at(87)).toEqual({ left: false, robo: true, inlineFill: true })
+  expect(await at(82)).toEqual({ left: false, robo: false, inlineFill: true })
+  expect(await at(79)).toEqual({ left: false, robo: false, inlineFill: false })
   // Under the wide breakpoint the band stacks, with room for every part again.
   expect(await at(77)).toEqual({ left: true, robo: true, inlineFill: false })
 })

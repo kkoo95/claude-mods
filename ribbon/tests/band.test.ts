@@ -25,7 +25,7 @@ test('the band shows the context fill and the session cost, and no 5-hour window
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const band = await $.ui.mount({ plugin: 'ribbon', surface, component: 'AbovePrompt', props: PROPS })
-    expect(await band.find({ text: ' 24%' })).toBeDefined()
+    expect(await band.find({ text: '●' })).toBeDefined()
     expect(await band.find({ text: ' · 245k/1M' })).toBeDefined()
     expect(await band.find({ text: '$3.40' })).toBeDefined()
     const all = JSON.stringify(await band.find({ type: 'Box' }))
@@ -57,7 +57,7 @@ test('in a narrow band the context and the cost stack on their own lines', async
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
   const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: { ...PROPS, bodyColumns: 36 } })
-  expect(await band.find({ text: '24%' })).toBeDefined()
+  expect(await band.find({ text: '●' })).toBeDefined()
   expect(await band.find({ text: '245k/1M' })).toBeDefined()
   expect(await band.find({ text: '$3.40' })).toBeDefined()
   await band.unmount()
@@ -78,7 +78,7 @@ test('a measurement moves the context and the cost', async ($, on) => {
   })
 
   const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
-  expect(await band.find({ text: ' 41%' })).toBeDefined()
+  expect(await band.find({ text: '●●' })).toBeDefined()
   expect(await band.find({ text: '$5.12' })).toBeDefined()
   await band.unmount()
 })

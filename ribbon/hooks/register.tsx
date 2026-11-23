@@ -57,12 +57,29 @@ const meterOf = (u: Pick<SessionUsage, 'context' | 'cost' | 'rateLimits'>): Mete
   week: u.rateLimits.find(r => r.kind === 'seven_day')?.percentUsed ?? null,
 })
 
-/** Five rounds filled by half steps: ● full, ◐ half, ○ still to come. */
-export const dots = (pct: number): { on: string; off: string } => {
-  const halves = Math.max(0, Math.min(CELLS * 2, Math.round((pct / 100) * CELLS * 2)))
-  const full = Math.floor(halves / 2)
-  const half = halves % 2
-  return { on: '●'.repeat(full) + '◐'.repeat(half), off: '○'.repeat(CELLS - full - half) }
+/** How far into a round, in percent of that round, it turns half, then full: 10 and 17 of a 20-point round. */
+const HALF_AT = 50
+const FULL_AT = 85
+
+/**
+ * Five rounds: ● full from FULL_AT of the round, ◐ half from HALF_AT, and a round
+ * begun short of its half is `started`, a hollow the band draws in the gauge
+ * colour. `off` is still to come. Reads the fill rounded to a whole percent.
+ */
+export const dots = (pct: number): { on: string; started: string; off: string } => {
+  const p = Math.max(0, Math.min(100, Math.round(pct)))
+  let on = ''
+  let started = ''
+  let off = ''
+  for (let i = 0; i < CELLS; i++) {
+    // The share of round i the fill covers, in percent of that round: below 0 not reached, above 100 passed.
+    const into = p * CELLS - i * 100
+    if (into >= FULL_AT) on += '●'
+    else if (into >= HALF_AT) on += '◐'
+    else if (into > 0) started += '○'
+    else off += '○'
+  }
+  return { on, started, off }
 }
 
 /** Green at 0%, then yellow and orange, red from RED_AT. */
@@ -236,10 +253,9 @@ export const register: Register = on => {
     }
     // The wide row in cells: about one per character, a drawing's pixels over CELL_PX, and the margins between blocks.
     const widthOf = () => {
-      const pct = (p: number) => ` ${Math.round(p)}%`.length
       let w = 2 + SLACK_CELLS
-      if (m.percent !== null) w += 4 + CELLS + pct(m.percent) + (m.percent >= HIGH_AT ? 5 : 0) + (tail ? 3 + tail.length : 0) + GAP
-      if (m.week !== null) w += 3 + CELLS + pct(m.week) + GAP
+      if (m.percent !== null) w += 4 + CELLS + (m.percent >= HIGH_AT ? 5 : 0) + (tail ? 3 + tail.length : 0) + GAP
+      if (m.week !== null) w += 3 + CELLS + GAP
       if (m.usd !== null) w += usd(m.usd).length + GAP
       if (e.surface !== 'terminal') w += (loaded ? 3 : 2) * (BUTTON_CELLS + 1) + GAP
       if (view && !open) {
@@ -265,28 +281,33 @@ export const register: Register = on => {
     const gauge = (key: string, label: string, pct: number, tail: string) => {
       const d = dots(pct)
       const color = heat(pct)
-      const shown = Math.round(pct)
       const head = [
         <Text key="n" color={MUTED} bold>{label} </Text>,
         <Text key="on" color={color}>{d.on}</Text>,
+        d.started ? <Text key="started" color={color}>{d.started}</Text> : null,
         <Text key="off" color={EMPTY}>{d.off}</Text>,
       ]
+      // The percent, only while the pointer is on the gauge: laid over what follows the rounds, so nothing moves.
+      const peek = (
+        <Box position="absolute" top={isWide ? 0 : 1} left={isWide ? label.length + 1 + CELLS : 0}
+          display="none" hover={{ display: 'flex' }} backgroundColor={BG} paddingRight={1}>
+          <Text color={color} bold>{`${isWide ? ' ' : ''}${Math.round(pct)}%`}</Text>
+        </Box>
+      )
       const high = key === 'ctx' && pct >= HIGH_AT ? <Text key="high" color={TEXT} bold> HIGH</Text> : null
       return isWide ? (
         <Box key={key} flexDirection="row" flexShrink={0} marginRight={GAP}>
           {head}
-          <Text color={color} bold> {shown}%</Text>
           {high}
           {tail ? <Text color={MUTED}> · {tail}</Text> : null}
+          {peek}
         </Box>
       ) : (
         <Box key={key} flexDirection="column" flexShrink={0} marginRight={GAP}>
           <Box flexDirection="row">{head}</Box>
-          <Box flexDirection="row">
-            <Text color={color} bold>{shown}%</Text>
-            {high}
-          </Box>
+          {high ? <Box flexDirection="row">{high}</Box> : null}
           {tail ? <Text color={MUTED}>{tail}</Text> : null}
+          {peek}
         </Box>
       )
     }

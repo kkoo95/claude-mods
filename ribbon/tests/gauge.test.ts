@@ -18,11 +18,25 @@ const PROPS = {
 } as const
 
 test('the gauges fill five rounds by half steps and leave the rest hollow', async () => {
-  expect(dots(0)).toEqual({ on: '', off: '○○○○○' })
-  expect(dots(24)).toEqual({ on: '●', off: '○○○○' })
-  expect(dots(47)).toEqual({ on: '●●◐', off: '○○' })
-  expect(dots(100)).toEqual({ on: '●●●●●', off: '' })
-  expect(dots(130)).toEqual({ on: '●●●●●', off: '' })
+  expect(dots(0)).toEqual({ on: '', started: '', off: '○○○○○' })
+  expect(dots(24)).toEqual({ on: '●', started: '○', off: '○○○' })
+  expect(dots(40)).toEqual({ on: '●●', started: '', off: '○○○' })
+  expect(dots(100)).toEqual({ on: '●●●●●', started: '', off: '' })
+  expect(dots(130)).toEqual({ on: '●●●●●', started: '', off: '' })
+})
+
+test('a round of 20 points shows its outline up to 10, half from 10, full from 17', async () => {
+  expect(dots(41)).toEqual({ on: '●●', started: '○', off: '○○' })
+  expect(dots(49)).toEqual({ on: '●●', started: '○', off: '○○' })
+  expect(dots(50)).toEqual({ on: '●●◐', started: '', off: '○○' })
+  expect(dots(56)).toEqual({ on: '●●◐', started: '', off: '○○' })
+  expect(dots(57)).toEqual({ on: '●●●', started: '', off: '○○' })
+  expect(dots(60)).toEqual({ on: '●●●', started: '', off: '○○' })
+  expect(dots(96)).toEqual({ on: '●●●●◐', started: '', off: '' })
+  expect(dots(97)).toEqual({ on: '●●●●●', started: '', off: '' })
+  // The fill is rounded to a whole percent first: 49.6 reads as 50, so as a half.
+  expect(dots(49.6)).toEqual({ on: '●●◐', started: '', off: '○○' })
+  expect(dots(0.4)).toEqual({ on: '', started: '', off: '○○○○○' })
 })
 
 test('the gauge colour runs green, yellow, orange, then red from 95%', async () => {
@@ -50,8 +64,11 @@ test('the 7-day window shows as a 7D gauge after CTX', async ($, on) => {
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
   const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
-  expect(await band.find({ text: '●●◐' })).toBeDefined()
-  expect(await band.find({ text: ' 47%' })).toBeDefined()
+  // 47% fills two rounds and starts the third: its outline takes the gauge colour, the rest stay grey.
+  expect(await band.find({ text: '●●' })).toBeDefined()
+  const outlines = (await band.findAll({ text: '○' })).map(t => t.props.color)
+  expect(outlines).toContain(heat(47))
+  expect(outlines).toContain(heat(24))
   const all = JSON.stringify(await band.find({ type: 'Box' }))
   expect(all.indexOf('CTX')).toBeLessThan(all.indexOf('7D'))
   expect(all.indexOf('7D')).toBeLessThan(all.indexOf('$3.40'))
@@ -77,7 +94,36 @@ test('a rate-limit measurement moves the 7D gauge, and none hides it', async ($,
     changed: ['rateLimits'],
   })
   band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
-  expect(await band.find({ text: ' 92%' })).toBeDefined()
   expect(await band.find({ text: '●●●●◐' })).toBeDefined()
   await band.unmount()
+})
+
+test('each gauge keeps its percent hidden, revealed while the pointer is on it', async ($, on) => {
+  mock.store(on)
+  mock.clock(on, { now: Date.parse('2098-12-31T22:00:00Z') })
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('session.usage', () => ({ value: USAGE }))
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  type Node = { type?: string; props?: Record<string, unknown>; hover?: unknown; children?: unknown[] }
+  const hidden = (n: unknown, out: Node[] = []): Node[] => {
+    if (!n || typeof n !== 'object') return out
+    if (Array.isArray(n)) { n.forEach(c => hidden(c, out)); return out }
+    const node = n as Node
+    if (node.type === 'Box' && node.props?.display === 'none') out.push(node)
+    hidden(node.children, out)
+    return out
+  }
+  for (const bodyColumns of [100, 36]) {
+    const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: { ...PROPS, bodyColumns } })
+    const peeks = hidden(await band.drawn())
+    expect(peeks).toHaveLength(2)
+    for (const p of peeks) {
+      expect(p.hover).toEqual({ display: 'flex' })
+      expect(p.props?.position).toBe('absolute')
+    }
+    expect(JSON.stringify(peeks[0])).toContain('24%')
+    expect(JSON.stringify(peeks[1])).toContain('47%')
+    await band.unmount()
+  }
 })

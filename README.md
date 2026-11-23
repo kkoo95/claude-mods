@@ -7,10 +7,12 @@ Jordan's Claude Code mods, published as the `jordan-mods` plugin marketplace.
 A slim band above the prompt, on one row:
 
 ```
-CTX ●○○○○ 24% · 245k/1M   7D ●●◐○○ 47%   $3.40   ⌫ ⇊ ↻   WARM 42m left   Show
+CTX ●○○○○ · 245k/1M   7D ●●◐○○   $3.40   ⌫ ⇊ ↻   WARM 42m left   Show
 ```
 
-- **CTX** — how full the context window is: five rounds filled by half steps, the percent, and tokens over the window size. Bold HIGH from 80%.
+- **CTX** — how full the context window is: five rounds and tokens over the window size. Bold HIGH from 80%.
+  Each round is 20 points: its hollow takes the gauge colour once begun, it turns half (◐) from 10 and full (●) from 17.
+  Hover a gauge to see its percent (desktop and mobile; the terminal has no pointer).
 - **7D** — how much of the 7-day rate limit is used, as the same five rounds. Hidden off a subscription.
 - Both gauges shift colour with the fill: green, yellow, orange, then red from 95%.
   A bold **HIGH** shows from 80%, when compaction gets close.
