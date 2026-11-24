@@ -11,7 +11,7 @@ import type { CacheView } from './cache-art'
 
 // A band above the prompt in a warm dark look: card surface, cream text,
 // five-round gauges that run green to red. Shows how full the context window is
-// (CTX; a bold HIGH from 80%), how much of the 7-day rate limit is used (7D),
+// (CTX), how much of the 7-day rate limit is used (7D),
 // what the session has cost so far (yellow), and icon buttons for /clear,
 // /compact and reloading the loaded project after a clear.
 //
@@ -22,7 +22,6 @@ import type { CacheView } from './cache-art'
 // it reads the engine's own figures and draws.
 
 const CELLS = 5
-const HIGH_AT = 80
 /** The fill at which a gauge turns fully red. */
 const RED_AT = 95
 /** The app's code font advance, which turns a drawing's pixels into cells. */
@@ -254,7 +253,7 @@ export const register: Register = on => {
     // The wide row in cells: about one per character, a drawing's pixels over CELL_PX, and the margins between blocks.
     const widthOf = () => {
       let w = 2 + SLACK_CELLS
-      if (m.percent !== null) w += 4 + CELLS + (m.percent >= HIGH_AT ? 5 : 0) + (tail ? 3 + tail.length : 0) + GAP
+      if (m.percent !== null) w += 4 + CELLS + (tail ? 3 + tail.length : 0) + GAP
       if (m.week !== null) w += 3 + CELLS + GAP
       if (m.usd !== null) w += usd(m.usd).length + GAP
       if (e.surface !== 'terminal') w += (loaded ? 3 : 2) * (BUTTON_CELLS + 1) + GAP
@@ -294,18 +293,15 @@ export const register: Register = on => {
           <Text color={color} bold>{`${isWide ? ' ' : ''}${Math.round(pct)}%`}</Text>
         </Box>
       )
-      const high = key === 'ctx' && pct >= HIGH_AT ? <Text key="high" color={TEXT} bold> HIGH</Text> : null
       return isWide ? (
         <Box key={key} flexDirection="row" flexShrink={0} marginRight={GAP}>
           {head}
-          {high}
           {tail ? <Text color={MUTED}> · {tail}</Text> : null}
           {peek}
         </Box>
       ) : (
         <Box key={key} flexDirection="column" flexShrink={0} marginRight={GAP}>
           <Box flexDirection="row">{head}</Box>
-          {high ? <Box flexDirection="row">{high}</Box> : null}
           {tail ? <Text color={MUTED}>{tail}</Text> : null}
           {peek}
         </Box>

@@ -149,14 +149,14 @@ test('a crowded wide row drops "left", then Robo, then the token count, before t
       startedAt: 0,
       context: { window: 1000000, tokens: 851000, percent: 85 },
       rateLimits: [{ kind: 'seven_day', percentUsed: 11 }],
-      cost: { usd: 10.85 },
+      cost: { usd: 1085000.85 },
     },
   }))
   on('classic.SessionStart', () => ({}))
   on('command.run', () => ({}))
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
   await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: WARM_IDLE, context_tokens: 851000, model: 'claude-opus-5-5' })
-  // HIGH and the reload button crowd the row enough to need every step above the stacking breakpoint.
+  // A seven-figure cost and the reload button crowd the row enough to need every step above the stacking breakpoint.
   await $.command.run({ command: 'project-memory:load-project', args: 'fua' } as never)
 
   const at = async (bodyColumns: number) => {

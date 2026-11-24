@@ -37,7 +37,7 @@ test('the band shows the context fill and the session cost, and no 5-hour window
   }
 })
 
-test('a context past 80% adds HIGH', async ($, on) => {
+test('a context past 80% shows no HIGH label', async ($, on) => {
   mock.store(on)
   mock.clock(on, { now: Date.parse('2098-12-31T22:00:00Z') })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
@@ -45,7 +45,7 @@ test('a context past 80% adds HIGH', async ($, on) => {
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
   const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
-  expect(await band.find({ text: ' HIGH' })).toBeDefined()
+  expect(JSON.stringify(await band.find({ type: 'Box' })).includes('HIGH')).toBe(false)
   await band.unmount()
 })
 
