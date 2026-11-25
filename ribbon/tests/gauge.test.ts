@@ -98,32 +98,42 @@ test('a rate-limit measurement moves the 7D gauge, and none hides it', async ($,
   await band.unmount()
 })
 
-test('each gauge keeps its percent hidden, revealed while the pointer is on it', async ($, on) => {
+test('a gauge prints its percent only from 97%, and nothing hides behind a hover', async ($, on) => {
   mock.store(on)
   mock.clock(on, { now: Date.parse('2098-12-31T22:00:00Z') })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: USAGE }))
+  on('session.measure', ($, e) => ({ changed: e.changed }))
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
-  type Node = { type?: string; props?: Record<string, unknown>; hover?: unknown; children?: unknown[] }
-  const hidden = (n: unknown, out: Node[] = []): Node[] => {
-    if (!n || typeof n !== 'object') return out
-    if (Array.isArray(n)) { n.forEach(c => hidden(c, out)); return out }
-    const node = n as Node
-    if (node.type === 'Box' && node.props?.display === 'none') out.push(node)
-    hidden(node.children, out)
+  const drawn = async (bodyColumns: number) => {
+    const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: { ...PROPS, bodyColumns } })
+    const out = JSON.stringify(await band.drawn())
+    await band.unmount()
     return out
   }
+
   for (const bodyColumns of [100, 36]) {
-    const band = await $.ui.mount({ plugin: 'ribbon', surface: 'desktop', component: 'AbovePrompt', props: { ...PROPS, bodyColumns } })
-    const peeks = hidden(await band.drawn())
-    expect(peeks).toHaveLength(2)
-    for (const p of peeks) {
-      expect(p.hover).toEqual({ display: 'flex' })
-      expect(p.props?.position).toBe('absolute')
-    }
-    expect(JSON.stringify(peeks[0])).toContain('24%')
-    expect(JSON.stringify(peeks[1])).toContain('47%')
-    await band.unmount()
+    // 24% and 47%: the rounds speak, no percent anywhere, and no hover layer either.
+    const low = await drawn(bodyColumns)
+    expect(low).not.toContain('%')
+    expect(low).not.toContain('"hover"')
   }
+
+  await $.session.measure({
+    context: { ...USAGE.context, percent: 96.4 },
+    rateLimits: [{ kind: 'seven_day', percentUsed: 97 }],
+    cost: USAGE.cost,
+    changed: ['context', 'rateLimits'],
+  })
+  for (const bodyColumns of [100, 36]) {
+    // 96.4 rounds to 96, still silent; 97 prints beside the 7D rounds.
+    const high = await drawn(bodyColumns)
+    expect(high).not.toContain('96%')
+    expect(high).toContain('97%')
+    expect(high).not.toContain('"hover"')
+  }
+
+  await $.session.measure({ context: { ...USAGE.context, percent: 100 }, rateLimits: [], cost: USAGE.cost, changed: ['context'] })
+  expect(await drawn(100)).toContain('100%')
 })

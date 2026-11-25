@@ -24,6 +24,8 @@ import type { CacheView } from './cache-art'
 const CELLS = 5
 /** The fill at which a gauge turns fully red. */
 const RED_AT = 95
+/** The fill, rounded to a whole percent, from which a gauge prints its percent beside the rounds. */
+const SHOW_PCT_AT = 97
 /** The app's code font advance, which turns a drawing's pixels into cells. */
 const CELL_PX = 12
 /** What an icon button takes once the app pads it, and what the width estimate keeps spare. */
@@ -252,9 +254,10 @@ export const register: Register = on => {
     }
     // The wide row in cells: about one per character, a drawing's pixels over CELL_PX, and the margins between blocks.
     const widthOf = () => {
+      const pct = (p: number) => (Math.round(p) >= SHOW_PCT_AT ? ` ${Math.round(p)}%`.length : 0)
       let w = 2 + SLACK_CELLS
-      if (m.percent !== null) w += 4 + CELLS + (tail ? 3 + tail.length : 0) + GAP
-      if (m.week !== null) w += 3 + CELLS + GAP
+      if (m.percent !== null) w += 4 + CELLS + pct(m.percent) + (tail ? 3 + tail.length : 0) + GAP
+      if (m.week !== null) w += 3 + CELLS + pct(m.week) + GAP
       if (m.usd !== null) w += usd(m.usd).length + GAP
       if (e.surface !== 'terminal') w += (loaded ? 3 : 2) * (BUTTON_CELLS + 1) + GAP
       if (view && !open) {
@@ -286,24 +289,22 @@ export const register: Register = on => {
         d.started ? <Text key="started" color={color}>{d.started}</Text> : null,
         <Text key="off" color={EMPTY}>{d.off}</Text>,
       ]
-      // The percent, only while the pointer is on the gauge: laid over what follows the rounds, so nothing moves.
-      const peek = (
-        <Box position="absolute" top={isWide ? 0 : 1} left={isWide ? label.length + 1 + CELLS : 0}
-          display="none" hover={{ display: 'flex' }} backgroundColor={BG} paddingRight={1}>
-          <Text color={color} bold>{`${isWide ? ' ' : ''}${Math.round(pct)}%`}</Text>
-        </Box>
-      )
+      // The rounds say it all until they are full: from SHOW_PCT_AT the percent is printed beside them.
+      const shown = Math.round(pct)
+      const percent = shown >= SHOW_PCT_AT ? <Text key="pct" color={color} bold>{` ${shown}%`}</Text> : null
       return isWide ? (
         <Box key={key} flexDirection="row" flexShrink={0} marginRight={GAP}>
           {head}
+          {percent}
           {tail ? <Text color={MUTED}> · {tail}</Text> : null}
-          {peek}
         </Box>
       ) : (
         <Box key={key} flexDirection="column" flexShrink={0} marginRight={GAP}>
-          <Box flexDirection="row">{head}</Box>
+          <Box flexDirection="row">
+            {head}
+            {percent}
+          </Box>
           {tail ? <Text color={MUTED}>{tail}</Text> : null}
-          {peek}
         </Box>
       )
     }
