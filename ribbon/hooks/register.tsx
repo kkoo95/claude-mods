@@ -289,14 +289,22 @@ export const register: Register = on => {
         d.started ? <Text key="started" color={color}>{d.started}</Text> : null,
         <Text key="off" color={EMPTY}>{d.off}</Text>,
       ]
-      // The rounds say it all until they are full: from SHOW_PCT_AT the percent is printed beside them.
       const shown = Math.round(pct)
+      // From SHOW_PCT_AT the percent is printed beside the rounds, so the hover has nothing left to reveal.
       const percent = shown >= SHOW_PCT_AT ? <Text key="pct" color={color} bold>{` ${shown}%`}</Text> : null
+      // Below it, the percent shows only while the pointer is on the gauge: laid over what follows the rounds, so nothing moves.
+      const peek = percent ? null : (
+        <Box position="absolute" top={isWide ? 0 : 1} left={isWide ? label.length + 1 + CELLS : 0}
+          display="none" hover={{ display: 'flex' }} backgroundColor={BG} paddingRight={1}>
+          <Text color={color} bold>{`${isWide ? ' ' : ''}${shown}%`}</Text>
+        </Box>
+      )
       return isWide ? (
         <Box key={key} flexDirection="row" flexShrink={0} marginRight={GAP}>
           {head}
           {percent}
           {tail ? <Text color={MUTED}> · {tail}</Text> : null}
+          {peek}
         </Box>
       ) : (
         <Box key={key} flexDirection="column" flexShrink={0} marginRight={GAP}>
@@ -305,6 +313,7 @@ export const register: Register = on => {
             {percent}
           </Box>
           {tail ? <Text color={MUTED}>{tail}</Text> : null}
+          {peek}
         </Box>
       )
     }
