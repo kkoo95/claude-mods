@@ -25,7 +25,7 @@ A diff alone cannot answer any of the four lenses. For each changed file, read t
 
 ## 3. Four lenses
 
-Run them inline for a small diff. Above roughly 300 changed production lines, give each lens to a fresh subagent in parallel. Its brief holds the diff, the paths, how to read the files at the PR head, step 2 above word for word, and that lens' section only; the House rules subagent also gets RULES.md and whether the PR is **mine** or **theirs**. Never the author's justification, never your own first impression.
+Run them inline for a small diff. Above roughly 300 changed production lines, or whenever the PR is **mine** whatever its size, give each lens to a fresh subagent in parallel: the session that wrote the code never reviews it. Its brief holds the diff, the paths, how to read the files at the PR head, step 2 above word for word, and that lens' section only; the House rules subagent also gets RULES.md and whether the PR is **mine** or **theirs**. Never the author's justification, never your own first impression.
 
 ### DRY
 
