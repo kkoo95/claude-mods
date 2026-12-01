@@ -21,7 +21,7 @@ Read the Shortcut story named in the title (`sc-123456`) for what the change is 
 
 ## 2. Read beyond the diff
 
-A diff alone cannot answer any of the four lenses. For each changed file, read the whole function or class around each hunk, its callers, and its spec. For a reviewed PR that is not checked out, start `git fetch origin pull/<n>/head` in the background as soon as the PR is known, as a command of its own: on a large repository it can run for minutes, and anything chained after it waits with it. Once it has finished, read the files at the PR head with `git show FETCH_HEAD:<path>`. Until then, or if it never finishes, read each file with `gh api "repos/<owner>/<repo>/contents/<path>?ref=<head.sha>" -H "Accept: application/vnd.github.raw"` and list the paths with `gh api "repos/<owner>/<repo>/git/trees/<head.sha>?recursive=1"`. Never check out a branch in the working directory.
+A diff alone cannot answer any of the four lenses. For each changed file, read the whole function or class around each hunk, its callers, and its spec. For a PR that is not checked out, read each file at the PR head with `gh api "repos/<owner>/<repo>/contents/<path>?ref=<head.sha>" -H "Accept: application/vnd.github.raw"` and list the paths with `gh api "repos/<owner>/<repo>/git/trees/<head.sha>?recursive=1"`; for unchanged callers, the local default branch is enough. Only above roughly 300 changed production lines, start `git fetch origin pull/<n>/head` in the background as a command of its own, and switch to `git show FETCH_HEAD:<path>` / `git grep FETCH_HEAD` once it has finished. Never check out a branch in the working directory.
 
 ## 3. Four lenses
 
