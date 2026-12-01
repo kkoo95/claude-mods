@@ -11,9 +11,9 @@ Independent from the CI AI review and from `flow:review-pr-local`: do not replay
 
 ## 1. Target
 
-- Argument is a PR number or URL → that PR: `gh api repos/<owner>/<repo>/pulls/<n>` for its `title`, `body`, `user.login`, `base.ref`, `head.ref`, `head.sha`, `draft` and `labels`, `gh api repos/<owner>/<repo>/pulls/<n>/files --paginate` for its files, and `gh pr diff <n>` for the diff.
+- Argument is a PR number or URL → that PR: `gh api repos/<owner>/<repo>/pulls/<n>` for its `title`, `body`, `user.login`, `base.ref`, `head.ref`, `head.sha`, `draft` and `labels`, `gh api repos/<owner>/<repo>/pulls/<n>/files --paginate` for its files, and `gh api repos/<owner>/<repo>/pulls/<n> -H "Accept: application/vnd.github.v3.diff"` for the diff.
 - No argument → the current branch against its base. Find its PR with `gh api "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=all"`: the base is that PR's `base.ref` if one exists, else the default branch. Diff from `git merge-base HEAD origin/<base>`, plus untracked files.
-- Read a PR through `gh api` only, and always give `gh pr diff` the PR number: a cloud session refuses `gh pr view` and `gh pr diff` without a number or with a branch name.
+- Read a PR through `gh api` only: a cloud session refuses `gh pr view`, and `gh pr diff` without a number or with a branch name.
 - Owner: compare the PR author (`user.login`) with `gh api user --jq .login`. Same login, or no PR yet → **mine**. Otherwise → **theirs**. When `gh api user` is refused, ask Jordan whose PR it is: never assume it is his.
 - Stacked PR (base is not the default branch): review this layer only, and say so.
 
@@ -21,7 +21,7 @@ Read the Shortcut story named in the title (`sc-123456`) for what the change is 
 
 ## 2. Read beyond the diff
 
-A diff alone cannot answer any of the four lenses. For each changed file, read the whole function or class around each hunk, its callers, and its spec. For a reviewed PR that is not checked out, read the files at the PR head with `git fetch origin pull/<n>/head` then `git show FETCH_HEAD:<path>`; never check out a branch in the working directory.
+A diff alone cannot answer any of the four lenses. For each changed file, read the whole function or class around each hunk, its callers, and its spec. For a reviewed PR that is not checked out, start `git fetch origin pull/<n>/head` in the background as soon as the PR is known, as a command of its own: on a large repository it can run for minutes, and anything chained after it waits with it. Once it has finished, read the files at the PR head with `git show FETCH_HEAD:<path>`. Until then, or if it never finishes, read each file with `gh api "repos/<owner>/<repo>/contents/<path>?ref=<head.sha>" -H "Accept: application/vnd.github.raw"` and list the paths with `gh api "repos/<owner>/<repo>/git/trees/<head.sha>?recursive=1"`. Never check out a branch in the working directory.
 
 ## 3. Four lenses
 
