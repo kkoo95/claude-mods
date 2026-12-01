@@ -61,12 +61,27 @@ code comments and docs stay professional, and critical sentences (errors, destru
 Call it with `/slang`, `/slang 2`, or "parle normal" to switch it off. The vocabulary lives in
 `slang/skills/slang/EXPRESSIONS.md`, meant to be refreshed as words date.
 
+## my-review
+
+A skill that reviews a pull request, or the current branch, through four lenses:
+
+- **DRY** — duplication, missed reuse and false abstractions, each finding naming both locations.
+- **Patch or root cause** — every layer of a fix gets a verdict with its proof: load-bearing, redundant or decorative.
+- **Behaviour** — the flows the change drives, followed end to end.
+- **House rules** — the rules in `my-review/skills/my-review/RULES.md`, meant to be replaced by your own.
+
+On your own PR it then fixes the findings you pick. On someone else's it drafts inline comments and waits for
+your go before posting them as one review; a question never blocks a merge.
+
+Call it with `/my-review`, or `/my-review <PR number>`.
+
 ## Install
 
 ```
 claude plugin install ribbon@jordan-mods --marketplace kkoo95/claude-mods
 claude plugin install commits-table@jordan-mods --marketplace kkoo95/claude-mods
 claude plugin install slang@jordan-mods --marketplace kkoo95/claude-mods
+claude plugin install my-review@jordan-mods --marketplace kkoo95/claude-mods
 ```
 
 Pick the user scope, then start a new session. To develop it, add a clone as a folder marketplace

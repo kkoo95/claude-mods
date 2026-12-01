@@ -1,0 +1,13 @@
+{
+  "name": "my-review",
+  "version": "0.1.0",
+  "description": "A personal code review of a pull request or of the current branch through four lenses: duplication, patch versus root cause, behaviour, and house rules. Fixes the findings on your own PR, drafts inline comments for approval on someone else's.",
+  "author": {
+    "name": "Jordan",
+    "url": "https://github.com/kkoo95"
+  },
+  "homepage": "https://github.com/kkoo95/claude-mods",
+  "repository": "https://github.com/kkoo95/claude-mods",
+  "license": "MIT",
+  "keywords": ["code-review", "pull-request", "github", "dry", "root-cause"]
+}
