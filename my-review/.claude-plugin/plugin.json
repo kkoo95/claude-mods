@@ -1,7 +1,7 @@
 {
   "name": "my-review",
-  "version": "0.1.1",
-  "description": "A personal code review of a pull request or of the current branch through four lenses: duplication, patch versus root cause, behaviour, and house rules. Fixes the findings on your own PR, drafts inline comments for approval on someone else's.",
+  "version": "0.1.2",
+  "description": "A personal code review of a pull request or of the current branch through four lenses: duplication, patch versus root cause, behaviour, and house rules. Comments the findings on your own PR without fixing them, drafts inline comments for approval on someone else's.",
   "author": {
     "name": "Jordan",
     "url": "https://github.com/kkoo95"

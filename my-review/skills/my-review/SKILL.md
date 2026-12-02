@@ -1,6 +1,6 @@
 ---
 name: my-review
-description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Ends by fixing the findings on his own PR, or by drafting inline comments for his approval on someone else's, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
+description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Ends by posting inline comments on his own PR, never fixing them, or by drafting inline comments for his approval on someone else's, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
 ---
 
 # my-review
@@ -89,7 +89,7 @@ In the conversation, in the user's language and plain words:
 
 ## 6. Ending
 
-**Mine** — ask which findings to fix (one question, findings named). Then fix them, add or adjust the tests, run the specs of the touched projects only, commit incrementally (no amend) and push to the PR branch. Re-check the PR is mergeable after the push.
+**Mine** — comment only: never fix, commit or push, even when a finding is trivial; fixing is a separate request. Write one inline comment per kept finding, in the format given under **Theirs**, and post them right away as one review, without waiting for a go: the same call, with `event: "COMMENT"` whatever the findings (GitHub refuses an approval or a change request from the PR's author). Its `body` starts with "Auto review" and lists the findings that sit outside the diff (a pre-existing bug, a separate task), since they have no line to hang on. Subscribe to the PR first, as below.
 
 **Theirs** — never touch their branch. Draft one inline comment per kept finding: English, on an added line of the diff, saying what and why, with a suggested change when it is short; mark blocking vs question vs suggestion. Each comment opens with that mark and a code word for where it comes from, as in ``**Suggestion** · `duplication` —``: `duplication` (DRY lens), `root-cause` (a fix that treats the symptom, not the cause), `unneeded` (a layer, guard or style that does nothing), `behaviour` (a bug or a wrong result in what the change does), `various` (house rules, anything else). Show the full draft and wait for an explicit go. Only then post them as one review:
 
