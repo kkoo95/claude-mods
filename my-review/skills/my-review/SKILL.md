@@ -1,11 +1,11 @@
 ---
 name: my-review
-description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Ends by fixing the findings on his own PR, or by drafting inline comments for his approval on someone else's, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
+description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Never fixes anything, not even on his own PR: it ends by drafting inline comments for his approval and posting them as a review, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
 ---
 
 # my-review
 
-One review method for every PR. Only the ending depends on who owns the PR, and step 7 answers the replies on a PR already reviewed.
+One review method for every PR, which comments and never fixes. Only the review event depends on who owns the PR, and step 7 answers the replies on a PR already reviewed.
 
 Independent from the CI AI review and from `flow:review-pr-local`: do not replay their template, do not repeat what a linter, Sonar or the CI review already reports.
 
@@ -89,9 +89,13 @@ In the conversation, in the user's language and plain words:
 
 ## 6. Ending
 
-**Mine** — ask which findings to fix (one question, findings named). Then fix them, add or adjust the tests, run the specs of the touched projects only, commit incrementally (no amend) and push to the PR branch. Re-check the PR is mergeable after the push.
+The review only comments, on every PR. It never edits a file, commits or pushes, not even on Jordan's own PR and not even when he agrees with a finding: fixing is a separate request he makes himself.
 
-**Theirs** — never touch their branch. Draft one inline comment per kept finding: English, on an added line of the diff, saying what and why, with a suggested change when it is short; mark blocking vs question vs suggestion. Each comment opens with that mark and a code word for where it comes from, as in ``**Suggestion** · `duplication` —``: `duplication` (DRY lens), `root-cause` (a fix that treats the symptom, not the cause), `unneeded` (a layer, guard or style that does nothing), `behaviour` (a bug or a wrong result in what the change does), `various` (house rules, anything else). Show the full draft and wait for an explicit go. Only then post them as one review:
+**Mine** — same drafting, go and posting as below, with two differences GitHub imposes on a PR's author: the event is always `COMMENT` (an author can neither approve nor request changes on their own PR), and a blocking finding is marked **Blocking** in its comment only. No finding kept → post nothing, and say so in the report.
+
+**Theirs** — never touch their branch.
+
+Either way, draft one inline comment per kept finding: English, on an added line of the diff, saying what and why, with a suggested change when it is short; mark blocking vs question vs suggestion. Each comment opens with that mark and a code word for where it comes from, as in ``**Suggestion** · `duplication` —``: `duplication` (DRY lens), `root-cause` (a fix that treats the symptom, not the cause), `unneeded` (a layer, guard or style that does nothing), `behaviour` (a bug or a wrong result in what the change does), `various` (house rules, anything else). Show the full draft and wait for an explicit go. Only then post them as one review:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<n>/reviews -X POST --input <payload.json>
@@ -100,6 +104,8 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews -X POST --input <payload.json>
 with `commit_id` = the PR head sha, the `event` chosen below, and every `line` present in the diff (`side: "RIGHT"`), otherwise GitHub rejects the whole review.
 
 Right before posting comments, subscribe this session to the PR's activity when it offers a tool for that (a PR subscription or PR monitor tool), so step 7 answers the replies as they arrive. Say in the report that the session is subscribed, or that no such tool was available.
+
+The rest of this step applies to **theirs** only.
 
 No finding kept at all (no question, no suggestion) and the PR is not a draft → approve it: the same call with `event: "APPROVE"`, no `comments`, and a one-line `body`. Without asking only when the review was complete: every changed production file read with its callers and spec, every lens run, every main flow followed. Anything left unread or unfollowed → name it and ask Jordan before approving. Every review `body`, whatever the event, starts with "Auto review" and never names the lenses. Say in the report that it was approved and what was not checked.
 
@@ -111,7 +117,7 @@ Run again on a PR Jordan's own review already blocks (his latest review in `gh a
 
 On a PR Jordan has already reviewed, whatever the event of that review, answer the threads his comments opened without asking him. It is the only thing this skill posts without a go.
 
-- Take a thread only when its first comment is Jordan's and its last comment comes from a person other than him. On Jordan's own PR, the session fixing it posts under his login too: there, also take a thread his review opened (its first comment opens with a review mark) whose last comment is his but does not open with "Auto-review answer ·". Never answer a bot or an AI review tool, never join a thread someone else opened.
+- Take a thread only when its first comment is Jordan's and its last comment comes from a person other than him. On Jordan's own PR, the replies to his review come under his login too: there, also take a thread his review opened (its first comment opens with a review mark) whose last comment is his but does not open with "Auto-review answer ·". Never answer a bot or an AI review tool, never join a thread someone else opened.
 - Check the reply against the code and the commits pushed since, then post one reply on the thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies -X POST -f body=…`, `<id>` being the thread's first comment): English, three sentences at most, opening with "Auto-review answer ·".
   - The answer or the fix settles the point → say so in one line.
   - It does not → say what is still open, with the `file:line` and the concrete scenario.
