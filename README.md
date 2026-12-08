@@ -70,8 +70,9 @@ A skill that reviews a pull request, or the current branch, through four lenses:
 - **Behaviour** — the flows the change drives, followed end to end.
 - **House rules** — the rules in `my-review/skills/my-review/RULES.md`, meant to be replaced by your own.
 
-On your own PR it then fixes the findings you pick. On someone else's it drafts inline comments and waits for
-your go before posting them as one review; a question never blocks a merge.
+It never fixes anything, not even on your own PR. It posts its inline comments as one review without waiting
+for your go, subscribes the session to the PR, and answers the replies on the threads it opened; a question never
+blocks a merge.
 
 Call it with `/my-review`, or `/my-review <PR number>`.
 
