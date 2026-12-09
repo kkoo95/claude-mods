@@ -9,6 +9,14 @@ One review method for every PR, which comments and never fixes. Only the review 
 
 Independent from the CI AI review and from `flow:review-pr-local`: do not replay their template, do not repeat what a linter, Sonar or the CI review already reports.
 
+## 0. Where it runs
+
+Launched from a working session (the conversation has already done other work: written code, investigated, discussed the change), the review runs by default in one fresh, independent agent (`Agent`, `general-purpose`), not in this session: its context would anchor the review on how the change was built. Only when Jordan says to run it here ("ici", "inline", "dans cette session"), or when this skill is the first thing the session does, does it run inline.
+
+- The agent's brief holds only: the target (PR number or URL, or the branch and its worktree path), the path of this SKILL.md and of RULES.md to read and follow for steps 1 to 5, and that it stops at the draft of step 6. Never what this session knows about the change: no author justification, no summary, no first impression.
+- The agent runs steps 1 to 5 and drafts the step 6 comments with the event it would post, then returns the report and the draft. It posts nothing, approves nothing, and cannot reach Jordan: where a step says to ask him, it returns the question with the report instead.
+- This session relays the report and the draft as they came back, then takes over step 6 from "Show the full draft in the report, then post it" (posting, subscription, approval rules) and step 7.
+
 ## 1. Target
 
 - Argument is a PR number or URL → that PR: `gh api repos/<owner>/<repo>/pulls/<n>` for its `title`, `body`, `user.login`, `base.ref`, `head.ref`, `head.sha`, `draft` and `labels`, `gh api repos/<owner>/<repo>/pulls/<n>/files --paginate` for its files, and `gh api repos/<owner>/<repo>/pulls/<n> -H "Accept: application/vnd.github.v3.diff"` for the diff.
