@@ -1,11 +1,11 @@
 ---
 name: my-review
-description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Never fixes anything, not even on his own PR: it ends by drafting inline comments and posting them as a review without waiting for his go, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
+description: Jordan's personal code review of a PR or of the current branch, through four lenses - DRY (duplication, missed reuse, false abstractions), patch-on-patch vs root-cause fix (per-layer necessity verdict), behaviour (the flows the change drives, followed end to end), and Jordan's own code and test rules. Raw report shaped like PR comments; on someone else's PR it never fixes, on his own the session triages each finding yes/no/maybe and fixes the yes ones on his go. It posts the inline comments as a review without waiting for his go, and answers on its own the replies made on his review threads. Use when the user says "my-review", "ma review", "review perso", "review cette PR à ma façon", "passe ma review", "DRY check", "rustine ou vraie cause", "patch-on-patch", or asks for his own review rather than the team or CI review.
 ---
 
 # my-review
 
-One review method for every PR, which comments and never fixes. Only the review event depends on who owns the PR, and step 7 answers the replies on a PR already reviewed.
+One review method for every PR, which comments; only on Jordan's own PR does the session fix, after triage and his yes. Only the review event depends on who owns the PR, and step 7 answers the replies on a PR already reviewed.
 
 Independent from the CI AI review and from `flow:review-pr-local`: do not replay their template, do not repeat what a linter, Sonar or the CI review already reports.
 
@@ -15,7 +15,8 @@ Launched from a working session (the conversation has already done other work: w
 
 - The agent's brief holds only: the target (PR number or URL, or the branch and its worktree path), the path of this SKILL.md and of RULES.md to read and follow for steps 1 to 5, and that it stops at the draft of step 6. Never what this session knows about the change: no author justification, no summary, no first impression.
 - The agent runs steps 1 to 5 and drafts the step 6 comments with the event it would post, then returns the report and the draft. It posts nothing, approves nothing, and cannot reach Jordan: where a step says to ask him, it returns the question with the report instead.
-- This session relays the report and the draft as they came back, then takes over step 6 from "Show the full draft in the report, then post it" (posting, subscription, approval rules) and step 7.
+- This session relays the report as it came back, then takes over step 6 from "post it right away" (posting, subscription, approval rules) and step 7.
+- On a PR that is **mine**, whether the review ran in an agent or inline, this session then triages every finding right under the relayed report, one line each, without hedging: `1. oui — <why, one clause>`, `2. non — <why>`, `3. peut-être — <what decides it>`. It decides from the code and from what this session knows about the change; "oui" is the default for a finding the code backs. Then one question: fix the "oui" ones now? On Jordan's yes (or his own list of numbers), it fixes them straight away in this session, then reruns the specs of the touched files. Once the fixes are done (and pushed, citing the commit sha when they are), it answers each thread the review posted, through the step 7 reply call, opening with "Auto-review answer ·" so step 7 does not take the thread again: a fixed "oui" → what changed, then resolve the thread; a "non" → the one-clause reason, then resolve it; a "peut-être" still open → no reply.
 
 ## 1. Target
 
@@ -88,22 +89,32 @@ A code comment that breaks the repo's comment bars is at most a suggestion, neve
 
 ## 5. Report
 
-In the conversation, in the user's language and plain words:
+Raw, shaped like the PR comments it turns into, no prose around them. In the user's language (French for Jordan), with every code symbol, identifier, path, literal and snippet copied verbatim from the code, never translated or paraphrased.
 
-- one line: what was reviewed, mine or theirs, and the verdict (good to go / fix first / rethink the approach);
-- findings ranked by severity, each with: lens, `file:line`, what is wrong, the proof, the proposed change;
-- the per-layer table when the change is a fix;
-- what was not checked.
+- First line: what was reviewed, mine or theirs, verdict (good to go / fix first / rethink the approach).
+- Then one block per finding, ranked by severity, numbered so they can be answered by number:
+
+  ````
+  ### 1. `path/to/file.ts:42`
+  **Blocking** · `behaviour` — <what is wrong, one or two sentences>
+  <proof: the input or scenario, or the second location `other/file.ts:17`>
+  ```suggestion
+  <the proposed code, when it is short>
+  ```
+  ````
+
+- The per-layer table when the change is a fix, as a bare table.
+- Last line: what was not checked.
 
 ## 6. Ending
 
-The review only comments, on every PR. It never edits a file, commits or pushes, not even on Jordan's own PR and not even when he agrees with a finding: fixing is a separate request he makes himself.
+The review itself only comments, on every PR: steps 1 to 6 never edit a file, commit or push. On a PR that is **mine**, fixing follows the triage of step 0 once Jordan says yes; it never touches someone else's PR.
 
 **Mine** — same drafting and posting as below, with two differences GitHub imposes on a PR's author: the event is always `COMMENT` (an author can neither approve nor request changes on their own PR), and a blocking finding is marked **Blocking** in its comment only. No finding kept → post nothing, and say so in the report.
 
 **Theirs** — never touch their branch.
 
-Either way, draft one inline comment per kept finding: English, on an added line of the diff, saying what and why, with a suggested change when it is short; mark blocking vs question vs suggestion. Each comment opens with that mark and a code word for where it comes from, as in ``**Suggestion** · `duplication` —``: `duplication` (DRY lens), `root-cause` (a fix that treats the symptom, not the cause), `unneeded` (a layer, guard or style that does nothing), `behaviour` (a bug or a wrong result in what the change does), `various` (house rules, anything else). Show the full draft in the report, then post it right away as one review, without waiting for a go:
+Either way, draft one inline comment per kept finding: English, on an added line of the diff, saying what and why, with a suggested change when it is short; mark blocking vs question vs suggestion. Each comment opens with that mark and a code word for where it comes from, as in ``**Suggestion** · `duplication` —``: `duplication` (DRY lens), `root-cause` (a fix that treats the symptom, not the cause), `unneeded` (a layer, guard or style that does nothing), `behaviour` (a bug or a wrong result in what the change does), `various` (house rules, anything else). Each comment is the English version of its step 5 block, same mark, code word and suggestion; the report does not repeat it in English. Post it right away as one review, without waiting for a go:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<n>/reviews -X POST --input <payload.json>
