@@ -45,6 +45,8 @@ For every function, helper, constant, type, selector, style block or test setup 
 3. A new helper with a single caller: find the other places that do the same dance, or say it should be inlined.
 4. New code that mostly repeats an existing function or component becomes an option on the existing one, which dispatches to the variants without interleaving them in one body. When call sites pass that option as a literal (`true` / `false`), each caller already knows which variant it wants: that is a false abstraction, say to keep or split into two functions. Two blocks that look alike but encode different business rules are not duplication: leave them. On someone else's PR this is a suggestion, never blocking.
 5. Tests: near-identical cases belong in `it.each` or Expectations (JUnit 5).
+6. Glue around a shared helper: three or more call sites that chain the same calls around a shared helper (pick an input, read a preference, wrap the result in a `computed`…) and differ only by their arguments are duplication, even when each one "reuses" the helper and the copies differ in names or field kinds (`computed`, readonly field, `ngOnInit`). Propose one function that absorbs the glue, called in one line per site. Count copies already on the base branch too: an existing convention is a copy, not a reason.
+7. A fix that aligns one site "as in" another site: check whether that other site is itself a copy to factor out before accepting the alignment.
 
 Inside `content/`, the tribe's own reuse rule (`content/CLAUDE.md`, "Reuse before you write") decides where shared code lives and when to extend rather than write: follow it instead of your own judgment.
 
