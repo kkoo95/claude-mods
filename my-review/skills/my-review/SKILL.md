@@ -157,5 +157,6 @@ On a PR that is **mine** and that this session follows (subscribed in step 6), r
 - Greptile has settled when its `Greptile Review` check on the head sha is completed (its summary comment carries the updated confidence score) and every Greptile thread on the PR is resolved or outdated: run at once, no waiting.
 - No `Greptile Review` check on the head once the rest of CI is green → Greptile skipped this push (it does not re-review every push): run at once.
 - Once per head sha: a push resets it. Skip it while the PR has a Greptile finding Jordan has not answered.
+- Skip a head whose new commits only apply this review's own suggestions, verbatim (the `suggestion` blocks it posted) and nothing else. A fix that goes further than those blocks, in a single line, is reviewed.
 - Review only what changed since the last reviewed head (`git diff <last reviewed sha> <head sha>`), the full PR diff serving as context, and never repost a finding already made.
 - Say in one line that the review started; its findings follow the triage of step 0, and Jordan decides what gets fixed.
