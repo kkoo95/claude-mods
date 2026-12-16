@@ -72,7 +72,8 @@ A skill that reviews a pull request, or the current branch, through four lenses:
 
 It never fixes anything, not even on your own PR. It posts its inline comments as one review without waiting
 for your go, subscribes the session to the PR, and answers the replies on the threads it opened; a question never
-blocks a merge.
+blocks a merge. On your own PR, it runs again on each new head as soon as Greptile has settled on it,
+reviewing only what changed since the last head it reviewed.
 
 Call it with `/my-review`, or `/my-review <PR number>`.
 
